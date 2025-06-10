@@ -1,9 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import { isAuthenticated } from './api';
+import { usePrivy } from '@privy-io/expo';
 
 export const useIsAuthenticated = () => {
-    return useQuery({
-        queryKey: ['isAuthenticated'],
-        queryFn: isAuthenticated,
-    });
+    const { isReady, user } = usePrivy();
+    
+    return {
+        data: isReady ? !!user : undefined,
+        isLoading: !isReady,
+        error: null,
+    };
 };

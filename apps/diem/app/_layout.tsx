@@ -1,6 +1,7 @@
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import 'react-native-reanimated';
+import {PrivyElements} from '@privy-io/expo/ui';
 
 import { Providers } from '@/providers';
 import { AuthWrapper } from '@/components/AuthWrapper';
@@ -21,6 +22,7 @@ export default function RootLayout() {
     <Providers>
       <AuthWrapper />
       <StatusBar style="auto" />
+      <PrivyElements />
     </Providers>
   );
 }

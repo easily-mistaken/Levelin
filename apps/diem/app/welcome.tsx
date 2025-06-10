@@ -1,11 +1,31 @@
-import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, SafeAreaView, Alert } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
+import { usePrivy } from '@privy-io/expo';
+import { useLogin } from '@privy-io/expo/ui';
 
 export default function Welcome() {
-    const handleGetStarted = () => {
-        router.push('/(auth)/login');
+    const { isReady, user } = usePrivy();
+    const { login } = useLogin();
+    console.log('isReady', isReady);
+
+    const handleGetStarted = async () => {
+        try {
+            await login({ 
+                loginMethods: ['email', 'sms', 'google', 'apple'] 
+            });
+            // Navigation will be handled by AuthWrapper based on authentication state
+        } catch (error) {
+            Alert.alert('Login Error', 'Failed to login. Please try again.');
+            console.error('Login error:', error);
+        }
     };
+
+    // If user is already authenticated, redirect
+    if (isReady && user) {
+        router.replace('/(tabs)');
+        return null;
+    }
 
     return (
         <SafeAreaView style={styles.container}>
@@ -23,8 +43,11 @@ export default function Welcome() {
                         style={styles.button} 
                         onPress={handleGetStarted}
                         activeOpacity={0.8}
+                        disabled={!isReady}
                     >
-                        <Text style={styles.buttonText}>Get Started</Text>
+                        <Text style={styles.buttonText}>
+                            {!isReady ? 'Loading...' : 'Get Started'}
+                        </Text>
                     </TouchableOpacity>
                 </View>
             </View>

@@ -2,90 +2,65 @@ import {
   View, 
   Text, 
   StyleSheet, 
-  TextInput, 
   TouchableOpacity, 
   SafeAreaView,
-  KeyboardAvoidingView,
-  Platform 
+  Alert
 } from 'react-native';
-import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Link, router } from 'expo-router';
+import { router } from 'expo-router';
+import { usePrivy } from '@privy-io/expo';
+import { useLogin } from '@privy-io/expo/ui';
 
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const { isReady, user } = usePrivy();
+  const { login } = useLogin();
 
-  const handleLogin = () => {
-    // TODO: Implement login logic
-    console.log('Login:', { email, password });
-    // For now, navigate to OTP screen
-    router.push('./otp');
+  const handleEmailLogin = async () => {
+    try {
+      await login({ 
+        loginMethods: ['email', 'sms', 'google', 'apple'] 
+      });
+      // Navigation will be handled by AuthWrapper based on authentication state
+    } catch (error) {
+      Alert.alert('Login Error', 'Failed to login. Please try again.');
+      console.error('Login error:', error);
+    }
   };
+
+  // If user is already authenticated, redirect
+  if (isReady && user) {
+    router.replace('/(tabs)');
+    return null;
+  }
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar style="auto" />
-      <KeyboardAvoidingView 
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-        style={styles.keyboardView}
-      >
-        <View style={styles.content}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Welcome Back</Text>
-            <Text style={styles.subtitle}>Sign in to your account</Text>
-          </View>
-
-          <View style={styles.form}>
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Email</Text>
-              <TextInput
-                style={styles.input}
-                value={email}
-                onChangeText={setEmail}
-                placeholder="Enter your email"
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-            </View>
-
-            <View style={styles.inputContainer}>
-              <Text style={styles.label}>Password</Text>
-              <TextInput
-                style={styles.input}
-                value={password}
-                onChangeText={setPassword}
-                placeholder="Enter your password"
-                secureTextEntry
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-            </View>
-
-            <TouchableOpacity style={styles.forgotPassword}>
-              <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity 
-              style={styles.button} 
-              onPress={handleLogin}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.buttonText}>Sign In</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>
-              Don't have an account?{' '}
-              <Link href="./signup" style={styles.link}>
-                Sign Up
-              </Link>
-            </Text>
-          </View>
+      <View style={styles.content}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Welcome Back</Text>
+          <Text style={styles.subtitle}>Sign in to your account</Text>
         </View>
-      </KeyboardAvoidingView>
+
+        <View style={styles.form}>
+          <TouchableOpacity 
+            style={styles.button} 
+            onPress={handleEmailLogin}
+            activeOpacity={0.8}
+            disabled={!isReady}
+          >
+            <Text style={styles.buttonText}>
+              {!isReady ? 'Loading...' : 'Sign In with Privy'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            Secure authentication powered by Privy
+          </Text>
+        </View>
+      </View>
     </SafeAreaView>
   );
 }
