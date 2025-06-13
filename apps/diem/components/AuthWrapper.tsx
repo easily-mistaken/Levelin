@@ -14,10 +14,8 @@ export function AuthWrapper() {
   useEffect(() => {
     if (!isLoading) {
       if (isAuthenticated === false) {
-        console.log('Navigating to welcome');
-        router.replace('/welcome');
+        router.replace('/(onboarding)/intro');
       } else if (isAuthenticated === true) {
-        console.log('Navigating to tabs');
         router.replace('/(tabs)');
       }
     }
@@ -42,7 +40,7 @@ export function AuthWrapper() {
   // Always render all possible routes, but control navigation based on auth state
   return (
     <Stack>
-      <Stack.Screen name="welcome" options={{ headerShown: false }} />
+      <Stack.Screen name="(onboarding)" options={{ headerShown: false }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="+not-found" />

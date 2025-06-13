@@ -1,29 +1,19 @@
 import { Stack } from 'expo-router';
+import { Colors } from '@/constants/Colors';
 
 export default function AuthLayout() {
   return (
-    <Stack>
-      <Stack.Screen 
-        name="login" 
-        options={{ 
-          title: 'Sign In',
-          headerShown: false 
-        }} 
-      />
-      <Stack.Screen 
-        name="signup" 
-        options={{ 
-          title: 'Sign Up',
-          headerShown: false 
-        }} 
-      />
-      <Stack.Screen 
-        name="otp" 
-        options={{ 
-          title: 'Verify Code',
-          headerShown: false 
-        }} 
-      />
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: Colors.background.primary },
+        animation: 'slide_from_right',
+      }}
+    >
+      <Stack.Screen name="email" />
+      <Stack.Screen name="name" />
+      <Stack.Screen name="username" />
+      <Stack.Screen name="profile-image" />
     </Stack>
   );
 } 

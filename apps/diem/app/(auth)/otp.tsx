@@ -2,55 +2,40 @@ import {
   View, 
   Text, 
   StyleSheet, 
-  TextInput, 
   TouchableOpacity, 
-  SafeAreaView 
+  SafeAreaView,
+  Alert
 } from 'react-native';
-import { useState, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { router } from 'expo-router';
+import { Colors } from '@/constants/Colors';
+import { Button } from '@/components/ui';
+import { OtpInput } from 'react-native-otp-entry';
+import { useState } from 'react';
 
-export default function OTP() {
-  const [otp, setOtp] = useState(['', '', '', '', '', '']);
-  const inputRefs = useRef<(TextInput | null)[]>([]);
-
-  const handleOtpChange = (value: string, index: number) => {
-    if (value.length <= 1) {
-      const newOtp = [...otp];
-      newOtp[index] = value;
-      setOtp(newOtp);
-
-      // Auto-focus next input
-      if (value && index < 5) {
-        inputRefs.current[index + 1]?.focus();
-      }
-    }
-  };
-
-  const handleKeyPress = (key: string, index: number) => {
-    if (key === 'Backspace' && !otp[index] && index > 0) {
-      inputRefs.current[index - 1]?.focus();
-    }
-  };
+export default function OTPScreen() {
+  const [code, setCode] = useState('');
 
   const handleVerify = () => {
-    const otpCode = otp.join('');
-    // TODO: Implement OTP verification logic
-    console.log('OTP:', otpCode);
-    // For now, just log success
-    alert('OTP verified successfully!');
+    if (code.length === 6) {
+      console.log('OTP:', code);
+      // Navigate to username selection
+      router.push('/(auth)/username');
+    }
   };
 
   const handleResend = () => {
     // TODO: Implement resend OTP logic
     console.log('Resend OTP');
-    alert('OTP sent!');
+    Alert.alert('Code Sent', 'A new verification code has been sent to your email.');
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <StatusBar style="auto" />
+      <StatusBar style="light" backgroundColor={Colors.background.primary} />
+      
       <View style={styles.content}>
+        {/* Header */}
         <View style={styles.header}>
           <Text style={styles.title}>Verify Your Email</Text>
           <Text style={styles.subtitle}>
@@ -58,48 +43,35 @@ export default function OTP() {
           </Text>
         </View>
 
+        {/* OTP Input */}
         <View style={styles.otpContainer}>
-          {otp.map((digit, index) => (
-            <TextInput
-              key={index}
-              ref={(ref) => {
-                inputRefs.current[index] = ref;
-              }}
-              style={[
-                styles.otpInput,
-                digit ? styles.otpInputFilled : null
-              ]}
-              value={digit}
-              onChangeText={(value) => handleOtpChange(value, index)}
-              onKeyPress={({ nativeEvent }) => handleKeyPress(nativeEvent.key, index)}
-              keyboardType="numeric"
-              maxLength={1}
-              textAlign="center"
-              autoFocus={index === 0}
-            />
-          ))}
+          <OtpInput
+            numberOfDigits={6}
+            onTextChange={setCode}
+            theme={{
+              containerStyle: styles.otpInputContainer,
+              inputsContainerStyle: styles.otpInputsContainer,
+              pinCodeContainerStyle: styles.otpDigitContainer,
+              pinCodeTextStyle: styles.otpDigitText,
+              focusStickStyle: styles.otpFocusStick,
+            }}
+          />
         </View>
 
-        <TouchableOpacity 
-          style={[
-            styles.button,
-            otp.join('').length === 6 ? styles.buttonActive : styles.buttonInactive
-          ]} 
+        {/* Verify Button */}
+        <Button
+          title="VERIFY CODE"
+          size="large"
+          fullWidth
           onPress={handleVerify}
-          disabled={otp.join('').length !== 6}
-          activeOpacity={0.8}
-        >
-          <Text style={[
-            styles.buttonText,
-            otp.join('').length === 6 ? styles.buttonTextActive : styles.buttonTextInactive
-          ]}>
-            Verify Code
-          </Text>
-        </TouchableOpacity>
+          disabled={code.length !== 6}
+          style={styles.verifyButton}
+        />
 
+        {/* Footer */}
         <View style={styles.footer}>
           <Text style={styles.footerText}>Didn't receive the code?</Text>
-          <TouchableOpacity onPress={handleResend}>
+          <TouchableOpacity onPress={handleResend} style={styles.resendButton}>
             <Text style={styles.resendText}>Resend Code</Text>
           </TouchableOpacity>
         </View>
@@ -111,93 +83,72 @@ export default function OTP() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: Colors.background.primary,
   },
   content: {
     flex: 1,
     paddingHorizontal: 24,
     paddingVertical: 40,
-    justifyContent: 'center',
   },
   header: {
     marginBottom: 40,
-    alignItems: 'center',
   },
   title: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#000',
-    marginBottom: 12,
-    textAlign: 'center',
+    fontSize: 32,
+    fontWeight: '700',
+    color: Colors.text.primary,
+    marginBottom: 8,
+    letterSpacing: -1,
   },
   subtitle: {
     fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-    lineHeight: 22,
+    color: Colors.text.secondary,
+    lineHeight: 24,
   },
   otpContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    marginBottom: 40,
+    marginVertical: 40,
+  },
+  otpInputContainer: {
+    height: 60,
+  },
+  otpInputsContainer: {
     gap: 12,
   },
-  otpInput: {
+  otpDigitContainer: {
     width: 45,
     height: 55,
-    borderWidth: 2,
-    borderColor: '#ddd',
-    borderRadius: 12,
+    backgroundColor: Colors.background.secondary,
+    borderWidth: 1,
+    borderColor: Colors.border.primary,
+  },
+  otpDigitText: {
     fontSize: 24,
-    fontWeight: 'bold',
-    color: '#000',
-    backgroundColor: '#f9f9f9',
-  },
-  otpInputFilled: {
-    borderColor: '#007AFF',
-    backgroundColor: '#f0f8ff',
-  },
-  button: {
-    paddingVertical: 16,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginBottom: 32,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  buttonActive: {
-    backgroundColor: '#007AFF',
-  },
-  buttonInactive: {
-    backgroundColor: '#f0f0f0',
-  },
-  buttonText: {
-    fontSize: 18,
     fontWeight: '600',
+    color: Colors.text.primary,
   },
-  buttonTextActive: {
-    color: '#fff',
+  otpFocusStick: {
+    height: 2,
+    backgroundColor: Colors.border.primary,
   },
-  buttonTextInactive: {
-    color: '#999',
+  verifyButton: {
+    marginBottom: 32,
   },
   footer: {
+    marginTop: 'auto',
     alignItems: 'center',
+    gap: 12,
   },
   footerText: {
-    fontSize: 16,
-    color: '#666',
-    marginBottom: 8,
+    fontSize: 14,
+    color: Colors.text.muted,
+  },
+  resendButton: {
+    paddingVertical: 8,
   },
   resendText: {
-    fontSize: 16,
-    color: '#007AFF',
+    fontSize: 14,
     fontWeight: '600',
+    color: Colors.text.primary,
+    letterSpacing: 0.5,
   },
 }); 
