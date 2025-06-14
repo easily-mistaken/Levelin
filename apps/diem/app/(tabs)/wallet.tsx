@@ -22,80 +22,9 @@ export default function WalletScreen() {
   ];
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Wallet</Text>
-      </View>
-
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Balance Card */}
-        <Card variant="outlined" padding="large" style={styles.balanceCard}>
-          <Text style={styles.balanceLabel}>TOTAL BALANCE</Text>
-          <Text style={styles.balance}>{balance} SOL</Text>
-          <Text style={styles.balanceUsd}>≈ $126.35 USD</Text>
-          
-          <View style={styles.buttonRow}>
-            <Button
-              title="DEPOSIT"
-              variant="secondary"
-              size="medium"
-              style={styles.actionButton}
-              onPress={() => {
-                // TODO: Implement deposit functionality
-                console.log('Deposit');
-              }}
-            />
-            <Button
-              title="WITHDRAW"
-              variant="secondary"
-              size="medium"
-              style={styles.actionButton}
-              onPress={() => {
-                // TODO: Implement withdraw functionality
-                console.log('Withdraw');
-              }}
-            />
-          </View>
-        </Card>
-
-        {/* Wallet Address */}
-        <Card variant="default" padding="large" style={styles.addressCard}>
-          <Text style={styles.addressLabel}>WALLET ADDRESS</Text>
-          <Text style={styles.address} numberOfLines={1} ellipsizeMode="middle">
-            {user?.id || 'Loading...'}
-          </Text>
-        </Card>
-
-        {/* Transaction History */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent Activity</Text>
-          
-          {transactions.map((transaction) => (
-            <Card key={transaction.id} variant="default" padding="medium" style={styles.transactionCard}>
-              <View style={styles.transactionRow}>
-                <View style={styles.transactionInfo}>
-                  <Text style={styles.transactionTitle}>{transaction.title}</Text>
-                  <Text style={[
-                    styles.transactionStatus,
-                    { color: getStatusColor(transaction.status) }
-                  ]}>
-                    {transaction.status.toUpperCase()}
-                  </Text>
-                </View>
-                <View style={styles.transactionAmount}>
-                  <Text style={[
-                    styles.amount,
-                    { color: getAmountColor(transaction.type, transaction.status) }
-                  ]}>
-                    {transaction.type === 'reward' ? '+' : '-'}{transaction.amount} SOL
-                  </Text>
-                </View>
-              </View>
-            </Card>
-          ))}
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    <View style={styles.container}>
+      <Text style={styles.text}>Wallet Screen</Text>
+    </View>
   );
 }
 
@@ -121,6 +50,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  text: {
+    color: Colors.text.primary,
+    fontSize: 18,
   },
   header: {
     paddingHorizontal: 24,

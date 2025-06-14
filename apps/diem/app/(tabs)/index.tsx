@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -6,171 +6,136 @@ import {
   SafeAreaView,
   ScrollView,
   TouchableOpacity,
-  Alert,
+  RefreshControl,
 } from 'react-native';
-import { usePrivy } from '@privy-io/expo';
-import { router } from 'expo-router';
 import { Colors } from '@/constants/Colors';
-import { Button, Card } from '@/components/ui';
 import { Ionicons } from '@expo/vector-icons';
+import { FeedTabs } from '@/components/FeedTabs';
+import { PostCard } from '@/components/PostCard';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-interface Target {
+interface Author {
   id: string;
-  title: string;
-  description: string;
-  stake: string;
-  deadline: string;
-  status: 'active' | 'completed' | 'failed';
-  author: string;
+  name: string;
+  username: string;
+  avatar: string;
+  verified: boolean;
 }
 
-export default function HomeScreen() {
-  const { user, logout } = usePrivy();
+interface Post {
+  id: string;
+  author: Author;
+  content: string;
+  images?: string[];
+  likes: number;
+  comments: number;
+  shares: number;
+  timeAgo: string;
+}
 
-  // Mock data - replace with real data
-  const targets: Target[] = [
-    {
+const MOCK_POSTS: Post[] = [
+  {
+    id: '1',
+    author: {
       id: '1',
-      title: 'Wake up at 5 AM every day',
-      description: 'Building a morning routine to start my day productively and achieve my goals.',
-      stake: '0.1',
-      deadline: '7 days left',
-      status: 'active',
-      author: 'ProductiveGuy',
+      name: 'BookLover',
+      username: 'booklover',
+      avatar: 'https://picsum.photos/200',
+      verified: false,
     },
-    {
+    content: 'Currently halfway through "Atomic Habits" by James Clear. The 1% better every day principle is simple yet powerful. Small changes compound over time.',
+    images: ['https://picsum.photos/800/600'],
+    likes: 47,
+    comments: 12,
+    shares: 8,
+    timeAgo: '4h',
+  },
+  {
+    id: '2',
+    author: {
       id: '2',
-      title: 'Read 20 pages daily',
-      description: 'Developing a consistent reading habit to expand my knowledge and perspective.',
-      stake: '0.05',
-      deadline: '12 days left',
-      status: 'active',
-      author: 'BookLover',
+      name: 'ProductiveGuy',
+      username: 'productiveguy',
+      avatar: 'https://picsum.photos/201',
+      verified: true,
     },
-    {
-      id: '3',
-      title: 'Complete workout routine',
-      description: 'Maintaining physical fitness with daily exercise and building strength.',
-      stake: '0.2',
-      deadline: 'Completed',
-      status: 'completed',
-      author: 'FitnessFanatic',
-    },
-  ];
+    content: 'Just completed my 30-day morning routine challenge! 🌅 Waking up at 5 AM every day has been transformative. The key is consistent sleep schedule and having something to look forward to each morning.\n\nNext challenge: reading 20 pages daily for the next month. Who\'s joining? 📚',
+    likes: 89,
+    comments: 23,
+    shares: 12,
+    timeAgo: '2h',
+  },
+];
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-    } catch (error) {
-      Alert.alert('Logout Error', 'Failed to logout. Please try again.');
-      console.error('Logout error:', error);
-    }
-  };
+export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
+  const [activeTab, setActiveTab] = useState<'for-you' | 'following'>('for-you');
+  const [refreshing, setRefreshing] = useState(false);
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'completed':
-        return Colors.accent.success;
-      case 'failed':
-        return Colors.accent.error;
-      case 'active':
-        return Colors.accent.warning;
-      default:
-        return Colors.text.muted;
-    }
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    // TODO: Implement refresh logic
+    setTimeout(() => setRefreshing(false), 1500);
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, { paddingTop: insets.top }]}>
       {/* Header */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.greeting}>Good morning</Text>
-          <Text style={styles.userName}>Welcome back!</Text>
-        </View>
-        <TouchableOpacity 
-          onPress={() => console.log('Profile')}
-          style={styles.profileButton}
-        >
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {user?.id?.charAt(0).toUpperCase() || 'U'}
-            </Text>
+        {/* Logo */}
+        <View style={styles.logo}>
+          <View style={styles.logoContainer}>
+            <Text style={styles.logoText}>D</Text>
           </View>
+        </View>
+
+        {/* Direct Message Icon */}
+        <TouchableOpacity 
+          style={styles.dmButton}
+          onPress={() => console.log('Direct Messages')}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="mail-outline" size={24} color={Colors.text.primary} />
         </TouchableOpacity>
       </View>
 
-      {/* Quick Stats */}
-      <View style={styles.statsContainer}>
-        <Card variant="outlined" padding="medium" style={styles.statCard}>
-          <Text style={styles.statNumber}>3</Text>
-          <Text style={styles.statLabel}>Active</Text>
-        </Card>
-        <Card variant="outlined" padding="medium" style={styles.statCard}>
-          <Text style={styles.statNumber}>8</Text>
-          <Text style={styles.statLabel}>Completed</Text>
-        </Card>
-        <Card variant="outlined" padding="medium" style={styles.statCard}>
-          <Text style={styles.statNumber}>1.2</Text>
-          <Text style={styles.statLabel}>SOL Earned</Text>
-        </Card>
-      </View>
+      {/* Feed Tabs */}
+      <FeedTabs
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+      />
 
-      {/* Feed */}
-      <View style={styles.feedHeader}>
-        <Text style={styles.feedTitle}>Recent Targets</Text>
-                 <TouchableOpacity onPress={() => console.log('Create')}>
-           <Ionicons name="add-circle-outline" size={24} color={Colors.text.primary} />
-         </TouchableOpacity>
-      </View>
-
-      <ScrollView style={styles.feed} showsVerticalScrollIndicator={false}>
-        {targets.map((target) => (
-          <Card key={target.id} variant="default" padding="large" style={styles.targetCard}>
-            {/* Target Header */}
-            <View style={styles.targetHeader}>
-              <View style={styles.authorInfo}>
-                <View style={styles.authorAvatar}>
-                  <Text style={styles.authorAvatarText}>
-                    {target.author.charAt(0).toUpperCase()}
-                  </Text>
-                </View>
-                <View>
-                  <Text style={styles.authorName}>{target.author}</Text>
-                  <Text style={styles.targetDeadline}>{target.deadline}</Text>
-                </View>
-              </View>
-              <View style={[styles.statusBadge, { backgroundColor: getStatusColor(target.status) }]}>
-                <Text style={styles.statusText}>{target.status.toUpperCase()}</Text>
-              </View>
-            </View>
-
-            {/* Target Content */}
-            <View style={styles.targetContent}>
-              <Text style={styles.targetTitle}>{target.title}</Text>
-              <Text style={styles.targetDescription}>{target.description}</Text>
-              
-              <View style={styles.targetFooter}>
-                <View style={styles.stakeInfo}>
-                  <Ionicons name="diamond-outline" size={16} color={Colors.accent.warning} />
-                  <Text style={styles.stakeText}>{target.stake} SOL at stake</Text>
-                </View>
-                
-                <View style={styles.actionButtons}>
-                  <TouchableOpacity style={styles.actionButton}>
-                    <Ionicons name="heart-outline" size={20} color={Colors.text.muted} />
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.actionButton}>
-                    <Ionicons name="chatbubble-outline" size={20} color={Colors.text.muted} />
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.actionButton}>
-                    <Ionicons name="share-outline" size={20} color={Colors.text.muted} />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            </View>
-          </Card>
+      {/* Posts Feed */}
+      <ScrollView
+        style={styles.feed}
+        showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        contentContainerStyle={styles.feedContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={Colors.text.primary}
+          />
+        }
+      >
+        {MOCK_POSTS.map((post) => (
+          <PostCard 
+            key={post.id} 
+            post={post}
+            onPress={() => console.log('Open post:', post.id)}
+            onLike={() => console.log('Like post:', post.id)}
+            onComment={() => console.log('Comment on post:', post.id)}
+            onShare={() => console.log('Share post:', post.id)}
+            onBookmark={() => console.log('Bookmark post:', post.id)}
+            onAuthorPress={() => console.log('Open profile:', post.author.username)}
+          />
         ))}
+        
+        {/* Loading more posts placeholder */}
+        <View style={styles.loadingMore}>
+          <Text style={styles.loadingText}>Loading more posts...</Text>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -185,159 +150,48 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 16,
+    paddingHorizontal: '5%',
+    paddingVertical: '3%',
+    backgroundColor: Colors.background.primary,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border.secondary,
+    zIndex: 100,
   },
-  greeting: {
-    fontSize: 14,
-    color: Colors.text.muted,
-    fontWeight: '500',
+  logo: {
+    flex: 1,
   },
-  userName: {
-    fontSize: 24,
+  logoContainer: {
+    width: 40,
+    height: 40,
+    backgroundColor: Colors.background.secondary,
+    borderWidth: 1,
+    borderColor: Colors.border.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  logoText: {
+    fontSize: 20,
     fontWeight: '700',
     color: Colors.text.primary,
     letterSpacing: -0.5,
   },
-  profileButton: {
-    padding: 4,
-  },
-  avatar: {
-    width: 40,
-    height: 40,
-    backgroundColor: Colors.background.tertiary,
-    borderWidth: 1,
-    borderColor: Colors.border.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  avatarText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text.primary,
-  },
-  statsContainer: {
-    flexDirection: 'row',
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    gap: 12,
-  },
-  statCard: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  statNumber: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: Colors.text.primary,
-    marginBottom: 4,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: Colors.text.muted,
-    fontWeight: '500',
-  },
-  feedHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-  },
-  feedTitle: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: Colors.text.primary,
-    letterSpacing: 0.25,
+  dmButton: {
+    padding: '2%',
   },
   feed: {
     flex: 1,
-    paddingHorizontal: 24,
+    marginTop: 100, // Height of header + FeedTabs
   },
-  targetCard: {
-    marginBottom: 16,
+  feedContent: {
+    paddingBottom: '20%',
   },
-  targetHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  authorInfo: {
-    flexDirection: 'row',
+  loadingMore: {
+    paddingVertical: '5%',
     alignItems: 'center',
   },
-  authorAvatar: {
-    width: 32,
-    height: 32,
-    backgroundColor: Colors.background.tertiary,
-    borderWidth: 1,
-    borderColor: Colors.border.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 12,
-  },
-  authorAvatarText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.text.primary,
-  },
-  authorName: {
+  loadingText: {
     fontSize: 14,
-    fontWeight: '600',
-    color: Colors.text.primary,
-  },
-  targetDeadline: {
-    fontSize: 12,
-    color: Colors.text.muted,
-  },
-  statusBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  statusText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.background.primary,
-    letterSpacing: 0.5,
-  },
-  targetContent: {
-    gap: 8,
-  },
-  targetTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Colors.text.primary,
-    letterSpacing: 0.25,
-  },
-  targetDescription: {
-    fontSize: 14,
-    color: Colors.text.secondary,
-    lineHeight: 20,
-  },
-  targetFooter: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 12,
-  },
-  stakeInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  stakeText: {
-    fontSize: 12,
     color: Colors.text.muted,
     fontWeight: '500',
-  },
-  actionButtons: {
-    flexDirection: 'row',
-    gap: 16,
-  },
-  actionButton: {
-    padding: 4,
   },
 });
