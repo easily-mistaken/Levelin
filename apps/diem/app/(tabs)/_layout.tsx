@@ -18,7 +18,7 @@ export default function TabLayout() {
           borderTopColor: Colors.border.primary,
           height: 80,
           paddingBottom: 20,
-          paddingTop: 10,
+          paddingTop: 14,
         },
         tabBarLabelStyle: {
           fontSize: 12,
@@ -31,6 +31,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'HOME',
+          tabBarShowLabel: false,
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconContainer, focused && styles.focusedIcon]}>
               <Ionicons name="home" size={24} color={color} />
@@ -42,6 +43,7 @@ export default function TabLayout() {
         name="search"
         options={{
           title: 'SEARCH',
+          tabBarShowLabel: false,
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconContainer, focused && styles.focusedIcon]}>
               <Ionicons name="search" size={24} color={color} />
@@ -53,6 +55,7 @@ export default function TabLayout() {
         name="create"
         options={{
           title: 'CREATE',
+          tabBarShowLabel: false,
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.createButton, focused && styles.focusedCreate]}>
               <Ionicons name="add" size={28} color={Colors.background.primary} />
@@ -64,6 +67,7 @@ export default function TabLayout() {
         name="wallet"
         options={{
           title: 'WALLET',
+          tabBarShowLabel: false,
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconContainer, focused && styles.focusedIcon]}>
               <Ionicons name="wallet" size={24} color={color} />
@@ -75,6 +79,7 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'PROFILE',
+          tabBarShowLabel: false,
           tabBarIcon: ({ color, focused }) => (
             <View style={[styles.iconContainer, focused && styles.focusedIcon]}>
               <Ionicons name="person" size={24} color={color} />
@@ -95,8 +100,6 @@ const styles = StyleSheet.create({
   },
   focusedIcon: {
     backgroundColor: Colors.background.secondary,
-    borderWidth: 1,
-    borderColor: Colors.border.primary,
   },
   createButton: {
     width: 40,
@@ -106,7 +109,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border.primary,
     justifyContent: 'center',
     alignItems: 'center',
-    marginTop: -8,
+    borderRadius: 12,
   },
   focusedCreate: {
     backgroundColor: Colors.accent.secondary,

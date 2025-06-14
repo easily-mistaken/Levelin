@@ -120,6 +120,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background.secondary,
     borderWidth: 1,
     borderColor: Colors.border.primary,
+    borderRadius: 0,
   },
   otpDigitText: {
     fontSize: 24,
