@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
   StyleSheet,
   Text,
@@ -7,12 +7,13 @@ import {
   ScrollView,
   TouchableOpacity,
   RefreshControl,
+  useWindowDimensions,
 } from 'react-native';
 import { Colors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
-import { FeedTabs } from '@/components/FeedTabs';
 import { PostCard } from '@/components/PostCard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 
 interface Author {
   id: string;
@@ -67,16 +68,62 @@ const MOCK_POSTS: Post[] = [
   },
 ];
 
-export default function HomeScreen() {
-  const insets = useSafeAreaInsets();
-  const [activeTab, setActiveTab] = useState<'for-you' | 'following'>('for-you');
-  const [refreshing, setRefreshing] = useState(false);
+const Tab = createMaterialTopTabNavigator();
+
+function ForYouScreen() {
+  const [refreshing, setRefreshing] = React.useState(false);
 
   const handleRefresh = async () => {
     setRefreshing(true);
     // TODO: Implement refresh logic
     setTimeout(() => setRefreshing(false), 1500);
   };
+
+  return (
+    <ScrollView
+      style={styles.feed}
+      showsVerticalScrollIndicator={false}
+      scrollEventThrottle={16}
+      contentContainerStyle={styles.feedContent}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          tintColor={Colors.text.primary}
+        />
+      }
+    >
+      {MOCK_POSTS.map((post) => (
+        <PostCard 
+          key={post.id} 
+          post={post}
+          onPress={() => console.log('Open post:', post.id)}
+          onLike={() => console.log('Like post:', post.id)}
+          onComment={() => console.log('Comment on post:', post.id)}
+          onShare={() => console.log('Share post:', post.id)}
+          onBookmark={() => console.log('Bookmark post:', post.id)}
+          onAuthorPress={() => console.log('Open profile:', post.author.username)}
+        />
+      ))}
+      
+      <View style={styles.loadingMore}>
+        <Text style={styles.loadingText}>Loading more posts...</Text>
+      </View>
+    </ScrollView>
+  );
+}
+
+function FollowingScreen() {
+  return (
+    <View style={styles.emptyContainer}>
+      <Text style={styles.emptyText}>No posts from following yet</Text>
+    </View>
+  );
+}
+
+export default function HomeScreen() {
+  const insets = useSafeAreaInsets();
+  const layout = useWindowDimensions();
 
   return (
     <SafeAreaView style={[styles.container, { paddingTop: insets.top }]}>
@@ -99,45 +146,19 @@ export default function HomeScreen() {
         </TouchableOpacity>
       </View>
 
-
-      {/* Feed Tabs */}
-      <FeedTabs
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-      />
-
-      {/* Posts Feed */}
-      <ScrollView
-        style={[styles.feed, { paddingTop: 10 }]}
-        showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
-        contentContainerStyle={styles.feedContent}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={handleRefresh}
-            tintColor={Colors.text.primary}
-          />
-        }
+      <Tab.Navigator
+        screenOptions={{
+          tabBarStyle: styles.tabBar,
+          tabBarIndicatorStyle: styles.tabIndicator,
+          tabBarLabelStyle: styles.tabLabel,
+          tabBarActiveTintColor: Colors.text.primary,
+          tabBarInactiveTintColor: Colors.text.muted,
+          tabBarPressColor: 'transparent',
+        }}
       >
-        {MOCK_POSTS.map((post) => (
-          <PostCard 
-            key={post.id} 
-            post={post}
-            onPress={() => console.log('Open post:', post.id)}
-            onLike={() => console.log('Like post:', post.id)}
-            onComment={() => console.log('Comment on post:', post.id)}
-            onShare={() => console.log('Share post:', post.id)}
-            onBookmark={() => console.log('Bookmark post:', post.id)}
-            onAuthorPress={() => console.log('Open profile:', post.author.username)}
-          />
-        ))}
-        
-        {/* Loading more posts placeholder */}
-        <View style={styles.loadingMore}>
-          <Text style={styles.loadingText}>Loading more posts...</Text>
-        </View>
-      </ScrollView>
+        <Tab.Screen name="For You" component={ForYouScreen} />
+        <Tab.Screen name="Following" component={FollowingScreen} />
+      </Tab.Navigator>
     </SafeAreaView>
   );
 }
@@ -179,6 +200,22 @@ const styles = StyleSheet.create({
   dmButton: {
     padding: '2%',
   },
+  tabBar: {
+    backgroundColor: Colors.background.primary,
+    borderBottomWidth: 1,
+    borderBottomColor: Colors.border.secondary,
+    shadowOpacity: 0,
+    elevation: 0,
+    height: 44,
+  },
+  tabLabel: {
+    fontSize: 15,
+    fontWeight: '600',
+    textTransform: 'none',
+  },
+  tabIndicator: {
+    backgroundColor: Colors.text.primary,
+  },
   feed: {
     flex: 1,
   },
@@ -191,6 +228,17 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 14,
+    color: Colors.text.muted,
+    fontWeight: '500',
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 40,
+  },
+  emptyText: {
+    fontSize: 16,
     color: Colors.text.muted,
     fontWeight: '500',
   },

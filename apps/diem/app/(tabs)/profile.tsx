@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
   View,
   Text,
@@ -7,11 +7,12 @@ import {
   ScrollView,
   TouchableOpacity,
   Dimensions,
-  Animated,
+  useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors } from '@/constants/Colors';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 
 const { width } = Dimensions.get('window');
 
@@ -31,18 +32,49 @@ const MOCK_USER = {
   bannerImage: 'https://picsum.photos/800/400',
 };
 
-const PROFILE_TABS = [
-  { id: 'posts', label: 'Posts' },
-  { id: 'replies', label: 'Replies' },
-  { id: 'targets', label: 'Targets' },
-  { id: 'media', label: 'Media' },
-  { id: 'likes', label: 'Likes' },
-];
+const Tab = createMaterialTopTabNavigator();
+
+function PostsScreen() {
+  return (
+    <View style={styles.tabContent}>
+      <Text style={styles.placeholderText}>No posts to show</Text>
+    </View>
+  );
+}
+
+function RepliesScreen() {
+  return (
+    <View style={styles.tabContent}>
+      <Text style={styles.placeholderText}>No replies to show</Text>
+    </View>
+  );
+}
+
+function TargetsScreen() {
+  return (
+    <View style={styles.tabContent}>
+      <Text style={styles.placeholderText}>No targets to show</Text>
+    </View>
+  );
+}
+
+function MediaScreen() {
+  return (
+    <View style={styles.tabContent}>
+      <Text style={styles.placeholderText}>No media to show</Text>
+    </View>
+  );
+}
+
+function LikesScreen() {
+  return (
+    <View style={styles.tabContent}>
+      <Text style={styles.placeholderText}>No likes to show</Text>
+    </View>
+  );
+}
 
 export default function ProfileScreen() {
-  const [activeTab, setActiveTab] = useState('posts');
-  const scrollY = new Animated.Value(0);
-
   const handleShare = () => {
     // TODO: Implement share bottom sheet
     console.log('Share profile');
@@ -58,11 +90,7 @@ export default function ProfileScreen() {
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
-        scrollEventThrottle={16}
-        onScroll={Animated.event(
-          [{ nativeEvent: { contentOffset: { y: scrollY } } }],
-          { useNativeDriver: false }
-        )}
+        stickyHeaderIndices={[2]} // Make tabs sticky
       >
         {/* Banner Image */}
         <View style={styles.bannerContainer}>
@@ -135,36 +163,24 @@ export default function ProfileScreen() {
 
         {/* Tabs Section */}
         <View style={styles.tabsContainer}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.tabsScrollView}
+          <Tab.Navigator
+            screenOptions={{
+              tabBarStyle: styles.tabBar,
+              tabBarIndicatorStyle: styles.tabIndicator,
+              tabBarLabelStyle: styles.tabLabel,
+              tabBarActiveTintColor: Colors.text.primary,
+              tabBarInactiveTintColor: Colors.text.muted,
+              tabBarPressColor: 'transparent',
+              tabBarScrollEnabled: true,
+              tabBarItemStyle: styles.tabItem,
+            }}
           >
-            {PROFILE_TABS.map((tab) => (
-              <TouchableOpacity
-                key={tab.id}
-                style={[
-                  styles.tab,
-                  activeTab === tab.id && styles.activeTab,
-                ]}
-                onPress={() => setActiveTab(tab.id)}
-              >
-                <Text
-                  style={[
-                    styles.tabText,
-                    activeTab === tab.id && styles.activeTabText,
-                  ]}
-                >
-                  {tab.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-
-        {/* Tab Content */}
-        <View style={styles.tabContent}>
-          <Text style={styles.placeholderText}>No {activeTab} to show</Text>
+            <Tab.Screen name="Posts" component={PostsScreen} />
+            <Tab.Screen name="Replies" component={RepliesScreen} />
+            <Tab.Screen name="Targets" component={TargetsScreen} />
+            <Tab.Screen name="Media" component={MediaScreen} />
+            <Tab.Screen name="Likes" component={LikesScreen} />
+          </Tab.Navigator>
         </View>
       </ScrollView>
     </View>
@@ -289,34 +305,34 @@ const styles = StyleSheet.create({
     color: Colors.text.muted,
   },
   tabsContainer: {
+    flex: 1,
+    minHeight: 300,
+  },
+  tabBar: {
+    backgroundColor: Colors.background.primary,
     borderBottomWidth: 1,
     borderBottomColor: Colors.border.secondary,
+    shadowOpacity: 0,
+    elevation: 0,
+    height: 44,
   },
-  tabsScrollView: {
-    flexGrow: 0,
-  },
-  tab: {
-    paddingVertical: 12,
+  tabItem: {
+    width: 'auto',
     paddingHorizontal: 16,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
   },
-  activeTab: {
-    borderBottomColor: Colors.text.primary,
-  },
-  tabText: {
+  tabLabel: {
     fontSize: 15,
     fontWeight: '600',
-    color: Colors.text.muted,
+    textTransform: 'none',
   },
-  activeTabText: {
-    color: Colors.text.primary,
+  tabIndicator: {
+    backgroundColor: Colors.text.primary,
   },
   tabContent: {
-    padding: 16,
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minHeight: 200,
+    minHeight: 300,
   },
   placeholderText: {
     fontSize: 16,
