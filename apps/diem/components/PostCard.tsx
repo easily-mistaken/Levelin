@@ -12,7 +12,6 @@ import {
 import { Colors } from '@/constants/Colors';
 import { Ionicons } from '@expo/vector-icons';
 import { Link } from 'expo-router';
-import { BlurView } from 'expo-blur';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -266,7 +265,6 @@ const styles = StyleSheet.create({
   actions: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 32,
   },
   actionButton: {
     padding: 8,
@@ -277,8 +275,8 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     position: 'absolute',
-    top: 40,
-    left: 16,
+    top: 50,
+    left: 15,
     zIndex: 1,
     padding: 8,
   },

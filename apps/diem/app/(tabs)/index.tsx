@@ -95,9 +95,10 @@ export default function HomeScreen() {
           onPress={() => console.log('Direct Messages')}
           activeOpacity={0.7}
         >
-          <Ionicons name="mail-outline" size={24} color={Colors.text.primary} />
+          <Ionicons name="paper-plane-outline" size={24} color={Colors.text.primary} />
         </TouchableOpacity>
       </View>
+
 
       {/* Feed Tabs */}
       <FeedTabs
@@ -107,7 +108,7 @@ export default function HomeScreen() {
 
       {/* Posts Feed */}
       <ScrollView
-        style={styles.feed}
+        style={[styles.feed, { paddingTop: 10 }]}
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
         contentContainerStyle={styles.feedContent}
@@ -180,7 +181,6 @@ const styles = StyleSheet.create({
   },
   feed: {
     flex: 1,
-    marginTop: 100, // Height of header + FeedTabs
   },
   feedContent: {
     paddingBottom: '20%',

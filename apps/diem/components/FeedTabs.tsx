@@ -6,7 +6,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import { Colors } from '@/constants/Colors';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 interface FeedTabsProps {
   activeTab: 'for-you' | 'following';
@@ -14,11 +13,9 @@ interface FeedTabsProps {
 }
 
 export function FeedTabs({ activeTab, onTabChange }: FeedTabsProps) {
-  const insets = useSafeAreaInsets();
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      <View style={styles.background} />
+    <View style={[styles.container]}>
       <View style={styles.content}>
         <TouchableOpacity
           style={styles.tab}
@@ -51,26 +48,18 @@ export function FeedTabs({ activeTab, onTabChange }: FeedTabsProps) {
 
 const styles = StyleSheet.create({
   container: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
     zIndex: 100,
+    backgroundColor: Colors.background.primary,
+    borderBottomWidth: 0.5,
+    borderBottomColor: '#2A2A2A',
   },
   background: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: '100%',
+    zIndex: 100,
     backgroundColor: Colors.background.primary,
   },
   content: {
     flexDirection: 'row',
-    height: 50,
-    borderBottomWidth: 1,
-    borderBottomColor: '#2A2A2A',
-    marginTop: 50,
+    paddingVertical: 12,
   },
   tab: {
     flex: 1,
@@ -80,14 +69,14 @@ const styles = StyleSheet.create({
   tabText: {
     fontSize: 16,
     fontWeight: '600',
+    alignItems: 'center',
     color: Colors.text.secondary,
   },
   activeTabText: {
     color: Colors.text.primary,
   },
   activeIndicator: {
-    position: 'absolute',
-    bottom: 0,
+    bottom: -12,
     width: 60,
     height: 3,
     backgroundColor: Colors.text.primary,

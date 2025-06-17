@@ -4,16 +4,16 @@ import {
   Text,
   StyleSheet,
   ScrollView,
+  Pressable,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePrivy } from '@privy-io/expo';
 import { Colors } from '@/constants/Colors';
-import { Button, Card } from '@/components/ui';
+import { Card } from '@/components/ui';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function WalletScreen() {
   const { user } = usePrivy();
-
-  // Mock data - replace with real wallet data
   const balance = '1.247';
   const transactions = [
     { id: '1', type: 'stake', amount: '0.1', status: 'pending', title: 'Morning Workout' },
@@ -22,9 +22,64 @@ export default function WalletScreen() {
   ];
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>Wallet Screen</Text>
-    </View>
+    <ScrollView style={styles.container}>
+      <SafeAreaView style={styles.content}>
+        {/* Balance Card */}
+        <Card variant="outlined" style={styles.balanceCard}>
+          <Text style={styles.balanceLabel}>TOTAL BALANCE</Text>
+          <Text style={styles.balance}>{balance} SOL</Text>
+          <Text style={styles.balanceUsd}>≈ $25.47 USD</Text>
+          
+          <View style={styles.buttonRow}>
+            <Pressable style={[styles.actionButton, styles.receiveButton]}>
+              <Ionicons name="arrow-down" size={20} color={Colors.text.primary} />
+              <Text style={styles.buttonText}>RECEIVE</Text>
+            </Pressable>
+            
+            <Pressable style={[styles.actionButton, styles.sendButton]}>
+              <Ionicons name="arrow-up" size={20} color={Colors.text.primary} />
+              <Text style={styles.buttonText}>SEND</Text>
+            </Pressable>
+          </View>
+        </Card>
+
+        {/* Transactions Section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>RECENT ACTIVITY</Text>
+          {transactions.map((tx) => (
+            <Card 
+              key={tx.id} 
+              variant="default"
+              style={[styles.transactionCard, { borderLeftColor: getStatusColor(tx.status) }]}
+            >
+              <View style={styles.transactionRow}>
+                <View style={styles.transactionInfo}>
+                  <Text style={styles.transactionTitle}>{tx.title}</Text>
+                  <Text 
+                    style={[
+                      styles.transactionStatus,
+                      { color: getStatusColor(tx.status) }
+                    ]}
+                  >
+                    {tx.status.toUpperCase()}
+                  </Text>
+                </View>
+                <View style={styles.transactionAmount}>
+                  <Text 
+                    style={[
+                      styles.amount,
+                      { color: getAmountColor(tx.type, tx.status) }
+                    ]}
+                  >
+                    {tx.type === 'reward' ? '+' : '-'}{tx.amount} SOL
+                  </Text>
+                </View>
+              </View>
+            </Card>
+          ))}
+        </View>
+      </SafeAreaView>
+    </ScrollView>
   );
 }
 
@@ -50,45 +105,25 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: Colors.background.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  text: {
-    color: Colors.text.primary,
-    fontSize: 18,
-  },
-  header: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border.secondary,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: Colors.text.primary,
-    letterSpacing: -0.5,
   },
   content: {
-    flex: 1,
-    padding: 24,
+    padding: 16,
   },
   balanceCard: {
-    alignItems: 'center',
-    marginBottom: 16,
+    marginBottom: 24,
   },
   balanceLabel: {
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
     color: Colors.text.muted,
-    letterSpacing: 1,
+    letterSpacing: 1.5,
     marginBottom: 8,
   },
   balance: {
-    fontSize: 36,
+    fontSize: 42,
     fontWeight: '700',
     color: Colors.text.primary,
-    letterSpacing: -1,
+    marginBottom: 4,
   },
   balanceUsd: {
     fontSize: 16,
@@ -102,35 +137,39 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 12,
+    borderWidth: 1,
+    borderColor: Colors.border.primary,
+    gap: 8,
   },
-  addressCard: {
-    marginBottom: 24,
+  receiveButton: {
+    backgroundColor: Colors.background.secondary,
   },
-  addressLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.text.muted,
-    letterSpacing: 1,
-    marginBottom: 8,
+  sendButton: {
+    backgroundColor: Colors.background.secondary,
   },
-  address: {
+  buttonText: {
+    color: Colors.text.primary,
     fontSize: 14,
-    fontWeight: '500',
-    color: Colors.text.secondary,
-    fontFamily: 'monospace',
+    fontWeight: '600',
+    letterSpacing: 1,
   },
   section: {
-    marginBottom: 16,
+    marginBottom: 24,
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: '600',
+    fontSize: 20,
+    fontWeight: '700',
     color: Colors.text.primary,
     marginBottom: 16,
-    letterSpacing: 0.25,
+    letterSpacing: 0.5,
   },
   transactionCard: {
-    marginBottom: 8,
+    marginBottom: 12,
+    borderLeftWidth: 4,
   },
   transactionRow: {
     flexDirection: 'row',
@@ -157,6 +196,5 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: 16,
     fontWeight: '600',
-    fontFamily: 'monospace',
   },
 }); 
